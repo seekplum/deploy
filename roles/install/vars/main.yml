@@ -15,7 +15,7 @@ install_go_download_url_on_linux: "https://go.dev/dl/go{{ common_go_version }}.{
 # 需要登录Oracle才能下载
 install_java_download_url_on_linux: "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u412-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz"
 install_mvn_download_url_on_linux: "https://archive.apache.org/dist/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz"
-install_node_version: "20.14.0"
+install_node_version: "26.12.1"
 install_rbenv_root: "{{ common_home_root }}/.rbenv"
 install_rbenv_repository: "git@github.com:rbenv/rbenv.git"
 install_ruby_build_root: "{{ install_rbenv_root }}/plugins/ruby-build"

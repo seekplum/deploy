@@ -10,11 +10,14 @@
     - "{{ common_home_root }}/.pnpm-state "
     - "{{ common_home_root }}/.node-gyp"
     - "{{ common_home_root }}/.npminstall_tarball"
+    - "{{ common_home_root }}/.fnm"
+    - "{{ common_home_root }}/.local/share/fnm"
     - "/usr/local/n"
     - "/usr/local/bin/node"
     - "/usr/local/bin/npm"
     - "/usr/local/bin/n"
     - "/usr/local/lib/node_modules"
+    - "/opt/homebrew/Cellar/fnm"
   become: true
   become_method: ansible.builtin.sudo
   tags:

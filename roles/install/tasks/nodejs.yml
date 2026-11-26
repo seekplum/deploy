@@ -1,72 +1,57 @@
 ---
-- name: 检查 n 是否已安装
-  ansible.builtin.shell: "n --version >/dev/null 2>&1 && echo 0 || echo 1"
-  register: install_installed_of_n
+- name: 检查 fnm 是否已安装
+  ansible.builtin.shell: "command -v fnm >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_fnm
   changed_when: false
   tags:
-    - nodejs_n
+    - fnm
 
-- name: 输出 n 检查结果
+- name: 输出 fnm 检查结果
   ansible.builtin.debug:
-    msg: "n {{ '已安装' if install_installed_of_n.stdout == '0' else '未安装' }}"
+    msg: "fnm {{ '已安装' if install_existing_of_fnm.stdout == '0' else '未安装' }}"
   tags:
-    - nodejs_n
+    - fnm
+
+- name: 安装 fnm
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "./.fnm" --skip-shell
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - fnm
+  when: install_existing_of_fnm.stdout == "1"
 
 - name: 检查 Node.js 是否已安装
-  ansible.builtin.shell: "node -v >/dev/null 2>&1 && echo 0 || echo 1"
+  ansible.builtin.shell: "fnm exec --using={{ install_node_version }} node -v >/dev/null 2>&1 && echo 0 || echo 1"
   register: install_installed_of_node
   changed_when: false
   tags:
-    - nodejs
+    - node
 
 - name: 输出 Node.js 检查结果
   ansible.builtin.debug:
     msg: "Node.js {{ '已安装' if install_installed_of_node.stdout == '0' else '未安装' }}"
   tags:
-    - nodejs
+    - node
 
-- name: 安装 Node.js
+- name: 安装 Node.js 版本
+  ansible.builtin.command: "fnm install {{ install_node_version }}"
+  changed_when: true
+  when: install_installed_of_node.stdout == "1"
   tags:
-    - nodejs_packages
+    - node
+  become: true
+  become_method: ansible.builtin.sudo
 
-  block:
-    - name: 安装 n
-      ansible.builtin.shell: |
-        set -o pipefail
-        export N_PREFIX=/usr/local/n
-        curl -L https://bit.ly/n-install | bash -s -- -y "{{ install_node_version }}"
-      args:
-        executable: /bin/bash
-      changed_when: true
-      when: install_installed_of_n.stdout == "1"
-      tags:
-        - nodejs
-      become: true
-      become_method: ansible.builtin.sudo
-
-    - name: 安装 Node.js 版本
-      ansible.builtin.command: "/usr/local/n/bin/n {{ install_node_version }}"
-      changed_when: true
-      when: install_installed_of_node.stdout == "1"
-      tags:
-        - nodejs
-      become: true
-      become_method: ansible.builtin.sudo
-
-    - name: 修改目录权限
-      ansible.builtin.shell: "chown -R $(whoami):$(id -g -n) /usr/local/bin /usr/local/lib /usr/local/include /usr/local/share /usr/local/n"
-      changed_when: true
-      tags:
-        - nodejs
-      become: true
-      become_method: ansible.builtin.sudo
 - name: 安装 Node.js 全局软件包
   ansible.builtin.shell: |
     set -o pipefail
-    if [ "$(npm list -g --depth=0 "{{ item }}" | grep -c "{{ item }}")" -gt 0 ] || [ $(command -v "{{ item }}") ]; then
+    if [ "$(fnm exec --using={{ install_node_version }} npm list -g --depth=0 "{{ item }}" | grep -c "{{ item }}")" -gt 0 ] || [ $(command -v "{{ item }}") ]; then
       echo "{{ item }} is installed"
     else
-      npm install -g "{{ item }}"
+      fnm exec --using={{ install_node_version }} npm install -g "{{ item }}"
     fi
   args:
     executable: /bin/bash
@@ -79,8 +64,9 @@
     - "pnpm"
     - "ts-node"
     - "bun"
+    - "prettier"
   tags:
-    - nodejs
+    - node
   become: true
   become_method: ansible.builtin.sudo
 
@@ -107,27 +93,3 @@
   tags:
     - bun
   when: install_existing_of_bun.stdout == "1"
-
-- name: 检查 fnm 是否已安装
-  ansible.builtin.shell: "command -v fnm >/dev/null 2>&1 && echo 0 || echo 1"
-  register: install_existing_of_fnm
-  changed_when: false
-  tags:
-    - fnm
-
-- name: 输出 fnm 检查结果
-  ansible.builtin.debug:
-    msg: "fnm {{ '已安装' if install_existing_of_fnm.stdout == '0' else '未安装' }}"
-  tags:
-    - fnm
-
-- name: 安装 fnm
-  ansible.builtin.shell: |
-    set -o pipefail
-    curl -fsSL https://fnm.vercel.app/install | bash
-  args:
-    executable: /bin/bash
-  changed_when: true
-  tags:
-    - fnm
-  when: install_existing_of_fnm.stdout == "1"
