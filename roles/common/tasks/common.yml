@@ -141,6 +141,7 @@
             (ansible_user_dir | default(common_home_root | default(''))) + '/.cargo/bin',
             (ansible_user_dir | default(common_home_root | default(''))) + '/.atuin/bin',
             (ansible_user_dir | default(common_home_root | default(''))) + '/.nix-profile/bin',
+            (ansible_user_dir | default(common_home_root | default(''))) + '/.local/share/fnm',
             '/usr/local/sbin',
             '/usr/local/bin',
             '/usr/sbin',

@@ -15,7 +15,7 @@
 - name: 安装 fnm
   ansible.builtin.shell: |
     set -o pipefail
-    curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "./.fnm" --skip-shell
+    curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "~/.local/share/fnm" --skip-shell
   args:
     executable: /bin/bash
   changed_when: true
@@ -65,6 +65,15 @@
     - "ts-node"
     - "bun"
     - "prettier"
+    - "typescript"
+    - "agent-browser"
+    - "taobaodev"
+    - "@rspack/cli"
+    - "grunt"
+    - "@anthropic-ai/claude-code@latest"
+    - "@openai/codex"
+    - "@larksuite/cli"
+    - "@colbymchenry/codegraph"
   tags:
     - node
   become: true
