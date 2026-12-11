@@ -339,6 +339,7 @@
     - knot
     - go
     - lua
+    - mongosh
     - mongodb-community
     - redis
     - showkey
@@ -353,6 +354,7 @@
     - docker-buildx
     - mysql-client
     - coreutils
+    - ffmpeg
   environment: "{{ common_homebrew_environment | default({}) }}"
   tags:
     - macos_base_packages
@@ -652,6 +654,55 @@
   tags:
     - uv
   when: install_existing_of_uv.stdout == "1"
+
+- name: 检查 meta 是否已安装
+  ansible.builtin.shell: "command -v meta >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_meta
+  changed_when: false
+  tags:
+    - meta
+
+- name: 输出 meta 检查结果
+  ansible.builtin.debug:
+    msg: "meta {{ '已安装' if install_existing_of_meta.stdout == '0' else '未安装' }}"
+  tags:
+    - meta
+
+- name: 安装 meta
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://raw.githubusercontent.com/gitkb/meta/main/install.sh | bash
+    meta init skills
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - meta
+  when: install_existing_of_meta.stdout == "1"
+
+- name: 检查 cua-driver 是否已安装
+  ansible.builtin.shell: "command -v cua-driver >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_cua_driver
+  changed_when: false
+  tags:
+    - cua-driver
+
+- name: 输出 cua-driver 检查结果
+  ansible.builtin.debug:
+    msg: "cua-driver {{ '已安装' if install_existing_of_cua_driver.stdout == '0' else '未安装' }}"
+  tags:
+    - cua-driver
+
+- name: 安装 cua-driver
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://cua.ai/driver/install.sh | bash
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - cua-driver
+  when: install_existing_of_cua_driver.stdout == "1"
 
 - name: 检查 devbox 是否已安装
   ansible.builtin.shell: "command -v devbox >/dev/null 2>&1 && echo 0 || echo 1"
@@ -1187,6 +1238,7 @@
     - du-dust
     - sd
     - tokei
+    - loc
   register: install_cargo_package_result
   changed_when: "'is installed' not in install_cargo_package_result.stdout"
   tags:
