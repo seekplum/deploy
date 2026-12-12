@@ -14,11 +14,11 @@ spec:
       volumes:
         - name: acme-volume-work
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/data/acme
+            path: /root/projects/github.com/seekplum/deploy/roles/development/data/acme
             type: DirectoryOrCreate
         - name: acme-volume-cert-sh
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/bin/cert.sh
+            path: /root/projects/github.com/seekplum/deploy/roles/development/bin/cert.sh
         - name: acme-volume-access-key-file
           hostPath:
             path: /root/data/aliyun/access_key

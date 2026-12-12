@@ -18,20 +18,20 @@ spec:
       volumes:
         - name: nginx-volume-certificates
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/data/acme/.lego/certificates
+            path: /root/projects/github.com/seekplum/deploy/roles/development/data/acme/.lego/certificates
         - name: nginx-volume-conf-d
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/conf/nginx/conf.d
+            path: /root/projects/github.com/seekplum/deploy/roles/development/conf/nginx/conf.d
         - name: nginx-volume-inc-d
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/conf/nginx/inc.d
+            path: /root/projects/github.com/seekplum/deploy/roles/development/conf/nginx/inc.d
         - name: nginx-volume-nginx-conf
           hostPath:
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/conf/nginx/nginx.conf
+            path: /root/projects/github.com/seekplum/deploy/roles/development/conf/nginx/nginx.conf
         - name: nginx-volume-www
           hostPath:
-            # path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/data/www
-            path: /root/PythonProjects/github.com/seekplum/deploy/roles/development/fe/dist/avatar-app
+            # path: /root/projects/github.com/seekplum/deploy/roles/development/data/www
+            path: /root/projects/github.com/seekplum/deploy/roles/development/fe/dist/avatar-app
         - name: nginx-volume-logs
           hostPath:
             path: /root/data/develop/nginx/logs

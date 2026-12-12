@@ -35,5 +35,5 @@ spec:
       # volumes:
       # - name: proxy-code
       #   hostPath:
-      #     path: /Users/seekplum/PythonProjects/github.com/seekplum/universal_proxy
+      #     path: ~/projects/github.com/seekplum/universal_proxy
       #     type: Directory

@@ -1,10 +1,8 @@
 ---
 # vars file for install
 
-install_gopath: "{{ common_home_root }}/GolangProjects"
-install_web_projects: "{{ common_home_root }}/WebProjects"
-install_python_projects: "{{ common_home_root }}/PythonProjects"
-install_java_projects: "{{ common_home_root }}/JavaProjects"
+install_projects: "{{ common_home_root }}/projects"
+install_gopath: "{{ common_home_root }}/projects/go"
 install_go_package_path_on_linux: "{{ common_packages_root }}/go{{ common_go_version }}.{{ common_platform_suffix2 }}.tar.gz"
 install_go_package_path_on_mac: "{{ common_packages_root }}/go{{ common_go_version }}.{{ common_platform_suffix }}.tar.gz"
 install_java_package_path_on_linux: "{{ common_packages_root }}/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz"

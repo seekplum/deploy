@@ -15,10 +15,7 @@
     - "{{ common_home_root }}/.ssh"
     - "{{ common_home_root }}/.pip"
     - "/usr/local/bin"
-    # - "{{ install_gopath }}"
-    # - "{{ install_python_projects }}"
-    # - "{{ install_web_projects }}"
-    # - "{{ install_java_projects }}"
+    - "{{ install_projects }}"
     - "{{ common_packages_root }}"
   tags:
     - configure_project_dirs
