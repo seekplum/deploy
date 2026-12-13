@@ -3,6 +3,7 @@
 common_home_root: "{{ ansible_user_dir }}" # 登陆用户的 home 目录
 common_login_user: "{{ ansible_user_id }}"
 common_packages_root: "{{ common_home_root }}/packages"
+common_packages_downloads: "{{ common_packages_root }}/downloads"
 common_soft_install_root: "/usr/local"
 common_goroot: "{{ common_soft_install_root }}/go"
 common_java_home: "{{ common_soft_install_root }}/java"
