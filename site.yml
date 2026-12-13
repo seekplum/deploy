@@ -11,7 +11,7 @@
     - uninstall
     - remove
   environment: &common_play_environment
-    HOME: "{{ common_target_home | default(ansible_user_dir | default('')) }}"
+    HOME: "{{ common_target_home | default(ansible_facts['user_dir'] | default('')) }}"
     PATH: "{{ common_target_path | default(common_fallback_path) }}"
 
 - name: Install task

@@ -39,7 +39,7 @@
 
 - name: "设置 k3s_url 变量"
   ansible.builtin.set_fact:
-    k3s_server_url: "https://{{ K3S_SERVER_IP | default(ansible_default_ipv4.address) }}:6443"
+    k3s_server_url: "https://{{ K3S_SERVER_IP | default(ansible_facts['default_ipv4']['address']) }}:6443"
   tags:
     - k3s_agent
   when: common_is_linux_os and common_is_master_node

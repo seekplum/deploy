@@ -16,7 +16,7 @@
     state: present
     marker: "# k8s node"
     block: |
-      {{ hostvars[item].ansible_default_ipv4.address }} {{ hostvars[item].ansible_hostname }}
+      {{ hostvars[item]['ansible_facts']['default_ipv4']['address'] }} {{ hostvars[item]['ansible_facts']['hostname'] }}
   become: true
   become_method: ansible.builtin.sudo
   loop: "{{ groups['masters'] + groups['slaves'] }}"
@@ -371,7 +371,7 @@
   ansible.builtin.replace:
     path: "{{ item.item }}"
     regexp: "^(server: https://.*:6443)"
-    replace: "server: https://{{ ansible_default_ipv4.address }}:6443"
+    replace: "server: https://{{ ansible_facts['default_ipv4']['address'] }}:6443"
   loop: "{{ kubernetes_master_server_config_stats.results | default([]) }}"
   tags:
     - kubeadm_cleanup

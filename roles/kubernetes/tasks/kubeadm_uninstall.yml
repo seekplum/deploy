@@ -63,7 +63,7 @@
 - name: "清除hosts配置"
   ansible.builtin.lineinfile:
     path: /etc/hosts
-    regexp: "(^{{ hostvars[item].ansible_default_ipv4.address }}\\s\\S+)|(\\S+\\s{{ hostvars[item].ansible_hostname }}$)"
+    regexp: "(^{{ hostvars[item]['ansible_facts']['default_ipv4']['address'] }}\\s\\S+)|(\\S+\\s{{ hostvars[item]['ansible_facts']['hostname'] }}$)"
     state: absent
   loop: "{{ groups['masters'] + groups['slaves'] }}"
   become: true

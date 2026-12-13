@@ -21,13 +21,13 @@ install_ruby_build_repository: "git@github.com:rbenv/ruby-build.git"
 install_virtual_root: "{{ common_packages_root }}/pythonenv"
 install_virtual_envs:
   - version: "{{ common_python3_version }}"
-install_docker_compose_download_url: "https://github.com/docker/compose/releases/download/{{ DOCKER_COMPOSE_VERSION | default('v2.24.2') }}/docker-compose-{{ ansible_system
-  | lower }}-{{ ansible_architecture }}"
+install_docker_compose_download_url: "https://github.com/docker/compose/releases/download/{{ DOCKER_COMPOSE_VERSION | default('v2.24.2') }}/docker-compose-{{ ansible_facts['system']
+  | lower }}-{{ ansible_facts['architecture'] }}"
 install_frp_version: "0.60.0"
 install_frp_download_url: "https://github.com/fatedier/frp/releases/download/v{{ install_frp_version }}/frp_{{ install_frp_version }}_{{ common_platform_suffix }}.tar.gz"
 install_frp_extracted_name: "frp_{{ install_frp_version }}_{{ common_platform_suffix }}"
 install_frp_package_path: "{{ common_packages_downloads }}/{{ install_frp_extracted_name }}.tar.gz"
 install_cfst_download_dir: "{{ common_packages_root }}/cfst"
-install_cfst_archive_ext: "{{ 'tar.gz' if ansible_os_family != 'Darwin' else 'zip' }}"
+install_cfst_archive_ext: "{{ 'tar.gz' if ansible_facts['os_family'] != 'Darwin' else 'zip' }}"
 install_cfst_download_url: "https://github.com/XIU2/CloudflareSpeedTest/releases/latest/download/cfst_{{ common_platform_suffix }}.{{ install_cfst_archive_ext }}"
 install_cfst_package_path: "{{ common_packages_downloads }}/cfst_{{ common_platform_suffix }}.{{ install_cfst_archive_ext }}"

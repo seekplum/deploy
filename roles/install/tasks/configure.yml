@@ -26,8 +26,8 @@
     setype: var_log_t
     state: present
   when:
-    - ansible_selinux is defined
-    - ansible_selinux.status == "enabled"
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux']['status'] == "enabled"
   tags:
     - configure_logs_tag
 
@@ -35,8 +35,8 @@
   ansible.builtin.command: restorecon -R {{ common_packages_root }}/logs
   changed_when: false
   when:
-    - ansible_selinux is defined
-    - ansible_selinux.status == "enabled"
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux']['status'] == "enabled"
   tags:
     - configure_logs_tag
 

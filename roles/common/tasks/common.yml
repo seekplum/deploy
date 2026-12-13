@@ -19,13 +19,13 @@
 
 - name: "检查当前节点操作系统"
   ansible.builtin.set_fact:
-    common_is_linux_os: '{{ ansible_os_family == "RedHat" or ansible_os_family == "Debian" }}'
-    common_is_centos_os: '{{ ansible_os_family == "RedHat" }}'
-    common_is_ubuntu_os: '{{ ansible_os_family == "Debian" }}'
-    common_is_mac_os: '{{ ansible_os_family == "Darwin" }}'
-    common_is_apple_mac_os: '{{ ansible_os_family == "Darwin" and ansible_architecture | default("") == "arm64" }}'
-    common_is_intel_mac_os: '{{ ansible_os_family == "Darwin" and ansible_architecture | default("") == "x86_64" }}'
-    common_is_high_mac_os: '{{ ansible_os_family == "Darwin" and (ansible_distribution_version | default("0") is version("13.0", ">")) }}'
+    common_is_linux_os: '{{ ansible_facts["os_family"] == "RedHat" or ansible_facts["os_family"] == "Debian" }}'
+    common_is_centos_os: '{{ ansible_facts["os_family"] == "RedHat" }}'
+    common_is_ubuntu_os: '{{ ansible_facts["os_family"] == "Debian" }}'
+    common_is_mac_os: '{{ ansible_facts["os_family"] == "Darwin" }}'
+    common_is_apple_mac_os: '{{ ansible_facts["os_family"] == "Darwin" and ansible_facts["architecture"] | default("") == "arm64" }}'
+    common_is_intel_mac_os: '{{ ansible_facts["os_family"] == "Darwin" and ansible_facts["architecture"] | default("") == "x86_64" }}'
+    common_is_high_mac_os: '{{ ansible_facts["os_family"] == "Darwin" and (ansible_facts["distribution_version"] | default("0") is version("13.0", ">")) }}'
   tags:
     - common
     - always
@@ -35,11 +35,11 @@
   ansible.builtin.debug:
     msg:
       节点名称: "{{ inventory_hostname }}"
-      节点主机名: "{{ ansible_hostname }}"
+      节点主机名: "{{ ansible_facts['hostname'] }}"
       所属主机组: "{{ group_names }}"
-      系统家族: "{{ ansible_os_family }}"
-      系统版本: "{{ ansible_distribution_version | default('未知') }}"
-      CPU架构: "{{ ansible_architecture | default('未知') }}"
+      系统家族: "{{ ansible_facts['os_family'] }}"
+      系统版本: "{{ ansible_facts['distribution_version'] | default('未知') }}"
+      CPU架构: "{{ ansible_facts['architecture'] | default('未知') }}"
       是否Linux: "{{ '是' if common_is_linux_os else '否' }}"
       是否Ubuntu或Debian: "{{ '是' if common_is_ubuntu_os else '否' }}"
       是否RedHat或CentOS: "{{ '是' if common_is_centos_os else '否' }}"
@@ -61,7 +61,7 @@
     common_is_develop_node: "{{ local_develop_nodes is defined and inventory_hostname in local_develop_nodes }}"
     common_is_frp_server_node: "{{ local_frp_server_nodes is defined and inventory_hostname in local_frp_server_nodes }}"
     common_is_frp_client_node: "{{ (local_frp_client_nodes is defined and inventory_hostname in local_frp_client_nodes) or (local_frp_client_names is defined and
-      ansible_hostname in local_frp_client_names) }}"
+      ansible_facts['hostname'] in local_frp_client_names) }}"
   tags:
     - common
     - always
@@ -85,7 +85,7 @@
 - name: 获取目标节点登录 shell PATH
   ansible.builtin.shell: |
     set -o pipefail
-    {{ ansible_env.SHELL | default('/bin/sh') }} -lc 'printf "%s" "$PATH"'
+    {{ ansible_facts['env']['SHELL'] | default('/bin/sh') }} -lc 'printf "%s" "$PATH"'
   args:
     executable: /bin/bash
   register: common_login_path_result
@@ -98,7 +98,7 @@
 - name: 获取目标节点登录 shell Homebrew 环境
   ansible.builtin.shell: |
     set -o pipefail
-    {{ ansible_env.SHELL | default('/bin/sh') }} -lic 'env' |
+    {{ ansible_facts['env']['SHELL'] | default('/bin/sh') }} -lic 'env' |
       awk -F= '/^(HOMEBREW_(API_DOMAIN|BOTTLE_DOMAIN|DOWNLOAD_CONCURRENCY|NO_AUTO_UPDATE|NO_ENV_HINTS)|ALL_PROXY|HTTP_PROXY|HTTPS_PROXY|all_proxy|http_proxy|https_proxy)=/ { print }'
   args:
     executable: /bin/bash
@@ -119,7 +119,7 @@
 
 - name: 生成目标节点环境变量
   ansible.builtin.set_fact:
-    common_target_home: "{{ ansible_user_dir | default(common_home_root | default('')) }}"
+    common_target_home: "{{ ansible_facts['user_dir'] | default(common_home_root | default('')) }}"
     common_homebrew_environment: >-
       {{
         dict(
@@ -132,16 +132,16 @@
         (
           [
             common_login_path_result.stdout | default(''),
-            ansible_env.PATH | default(''),
+            ansible_facts['env']['PATH'] | default(''),
             common_fallback_path
           ] +
           [
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.local/bin',
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.lima/.bin',
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.cargo/bin',
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.atuin/bin',
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.nix-profile/bin',
-            (ansible_user_dir | default(common_home_root | default(''))) + '/.local/share/fnm',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.local/bin',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.lima/.bin',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.cargo/bin',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.atuin/bin',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.nix-profile/bin',
+            (ansible_facts['user_dir'] | default(common_home_root | default(''))) + '/.local/share/fnm',
             '/usr/local/sbin',
             '/usr/local/bin',
             '/usr/sbin',

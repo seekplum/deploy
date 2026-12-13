@@ -45,6 +45,14 @@
   changed_when: false
   when: common_is_linux_os
 
+- name: 检查 /etc/fstab 是否存在
+  ansible.builtin.stat:
+    path: /etc/fstab
+  register: k3s_fstab_stat
+  tags:
+    - k3s_common
+  when: common_is_linux_os
+
 - name: "Linux获取交换分区名字"
   ansible.builtin.command: awk '$3 == "swap" {print $1}' /etc/fstab
   register: k3s_swap_name
@@ -53,7 +61,7 @@
     - k3s_common
   become: true
   become_method: ansible.builtin.sudo
-  when: common_is_linux_os
+  when: common_is_linux_os and k3s_fstab_stat.stat.exists
 
 - name: 输出 Linux 交换分区检查结果
   ansible.builtin.debug:

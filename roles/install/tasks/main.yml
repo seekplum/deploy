@@ -38,6 +38,11 @@
       tags:
         - initialize
 
+    - name: 执行 initialize dev tools 任务
+      ansible.builtin.import_tasks: initialize_dev_tools.yml
+      tags:
+        - initialize
+
     - name: 执行 zsh 任务
       ansible.builtin.import_tasks: zsh.yml
       tags:

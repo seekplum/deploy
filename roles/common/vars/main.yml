@@ -1,7 +1,7 @@
 ---
 # vars file for common
-common_home_root: "{{ ansible_user_dir }}" # 登陆用户的 home 目录
-common_login_user: "{{ ansible_user_id }}"
+common_home_root: "{{ ansible_facts['user_dir'] }}" # 登陆用户的 home 目录
+common_login_user: "{{ ansible_facts['user_id'] }}"
 common_packages_root: "{{ common_home_root }}/packages"
 common_packages_downloads: "{{ common_packages_root }}/downloads"
 common_soft_install_root: "/usr/local"
@@ -14,6 +14,7 @@ common_pip_extra_index_url: "https://pypi.org/simple"
 common_pip_extra_trusted_host: "pypi.org"
 common_python3_version: 3.14.10
 common_go_version: 1.23.4
-common_platform_suffix: "{{ 'darwin' if ansible_os_family == 'Darwin' else 'linux' }}_{{ 'arm64' if ansible_architecture == 'arm64' else 'amd64' }}"
+common_platform_suffix: "{{ 'darwin' if ansible_facts['os_family'] == 'Darwin' else 'linux' }}_{{ 'arm64' if ansible_facts['architecture'] == 'arm64' else 'amd64'
+  }}"
 common_platform_suffix2: "{{ common_platform_suffix | replace('_', '-') }}"
 common_frp_download_dir: "{{ common_packages_root }}/frp"

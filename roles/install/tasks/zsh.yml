@@ -124,7 +124,7 @@
         extra_opts: [--strip-components=1]
       when: install_installed_of_oh_my_zsh_autosuggestions.stdout == "1"
 - name: 修改默认终端 shell
-  ansible.builtin.command: "chsh -s /bin/zsh {{ ansible_user_id }}"
+  ansible.builtin.command: "chsh -s /bin/zsh {{ ansible_facts['user_id'] }}"
   changed_when: true
   become: true
   become_method: ansible.builtin.sudo

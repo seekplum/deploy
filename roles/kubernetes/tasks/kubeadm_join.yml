@@ -214,7 +214,8 @@
   when: common_is_master_node and (kubernetes_admin_conf_stat.stat.exists | default(false)) and kubernetes_kubeadm_token is defined
 
 - name: "生成kubeadm join命令"
-  ansible.builtin.command: "echo kubeadm join --token={{ kubernetes_kubeadm_token }} {{ hostvars[groups['masters'][0]].ansible_default_ipv4.address }}:6443 --discovery-token-unsafe-skip-ca-verification"
+  ansible.builtin.command: "echo kubeadm join --token={{ kubernetes_kubeadm_token }} {{ hostvars[groups['masters'][0]]['ansible_facts']['default_ipv4']['address']
+    }}:6443 --discovery-token-unsafe-skip-ca-verification"
   register: kubernetes_kubeadm_join_token
   changed_when: false
   tags:
