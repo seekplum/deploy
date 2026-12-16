@@ -186,6 +186,7 @@
     - telnet
     - util-linux-user
     - net-tools
+    - fzf
   tags:
     - redhat_base_packages
   when: common_is_centos_os
@@ -291,6 +292,7 @@
     - libyaml-dev
     - net-tools
     - mysql-client
+    - fzf
   tags:
     - ubuntu_base_packages
   become: true
@@ -355,6 +357,7 @@
     - mysql-client
     - coreutils
     - ffmpeg
+    - fzf
   environment: "{{ common_homebrew_environment | default({}) }}"
   tags:
     - macos_base_packages
