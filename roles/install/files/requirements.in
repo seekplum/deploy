@@ -17,3 +17,4 @@ ipykernel
 cookiecutter
 bump-my-version
 rich
+pre-commit
