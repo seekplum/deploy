@@ -1,0 +1,137 @@
+---
+# tasks file for install（Agent CLI 工具）
+- name: 检查 agy 是否已安装
+  ansible.builtin.shell: "command -v agy >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_agy
+  changed_when: false
+  tags:
+    - agy
+
+- name: 输出 agy 检查结果
+  ansible.builtin.debug:
+    msg: "agy {{ '已安装' if install_existing_of_agy.stdout == '0' else '未安装' }}"
+  tags:
+    - agy
+
+- name: 安装 agy
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - agy
+  when:
+    - common_is_develop_node
+    - install_existing_of_agy.stdout == "1"
+
+- name: 检查 devin 是否已安装
+  ansible.builtin.shell: "command -v devin >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_devin
+  changed_when: false
+  tags:
+    - devin
+
+- name: 输出 devin 检查结果
+  ansible.builtin.debug:
+    msg: "devin {{ '已安装' if install_existing_of_devin.stdout == '0' else '未安装' }}"
+  tags:
+    - devin
+
+- name: 安装 devin
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://cli.devin.ai/install.sh | bash
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - devin
+  when:
+    - common_is_develop_node
+    - install_existing_of_devin.stdout == "1"
+
+- name: 检查 superclaude 是否已安装
+  ansible.builtin.shell: "command -v superclaude >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_superclaude
+  changed_when: false
+  tags:
+    - superclaude
+
+- name: 输出 superclaude 检查结果
+  ansible.builtin.debug:
+    msg: "superclaude {{ '已安装' if install_existing_of_superclaude.stdout == '0' else '未安装' }}"
+  tags:
+    - superclaude
+
+- name: 安装 superclaude
+  ansible.builtin.shell: |
+    set -o pipefail
+    if command -v pipx >/dev/null 2>&1; then
+      pipx install superclaude
+    elif command -v uv >/dev/null 2>&1; then
+      uv tool install superclaude
+    else
+      echo "pipx 和 uv 均未安装，跳过 superclaude" >&2
+      exit 1
+    fi
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - superclaude
+  when:
+    - common_is_develop_node
+    - install_existing_of_superclaude.stdout == "1"
+
+- name: 安装 npm 全局 Agent CLI
+  ansible.builtin.shell: |
+    set -o pipefail
+    pkg="{{ item.pkg }}"
+    bin="{{ item.bin }}"
+    allow_scripts="{{ item.allow_scripts | default([]) | join(',') }}"
+    pkg_name="$pkg"
+    if [[ "$pkg" == *@*/*@* || ("$pkg" != @* && "$pkg" == *@*) ]]; then
+      pkg_name="${pkg%@*}"
+    fi
+    if [ -n "$allow_scripts" ]; then
+      install_args=(--allow-scripts="$allow_scripts")
+    else
+      install_args=()
+    fi
+    if [ "$(fnm exec --using={{ install_node_version }} npm list -g --depth=0 "$pkg_name" 2>/dev/null | grep -c "$pkg_name")" -gt 0 ] || command -v "$bin" >/dev/null 2>&1; then
+      echo "$bin is installed"
+    else
+      fnm exec --using={{ install_node_version }} npm install -g "${install_args[@]}" "$pkg"
+    fi
+  args:
+    executable: /bin/bash
+  register: install_agent_cli_npm_result
+  changed_when: "'is installed' not in install_agent_cli_npm_result.stdout"
+  loop:
+    - pkg: "@anthropic-ai/claude-code@latest"
+      bin: "claude"
+    - pkg: "@openai/codex"
+      bin: "codex"
+    - pkg: "@deepseek-ai/dsh@latest"
+      bin: "dsh"
+      allow_scripts:
+        - "@deepseek-ai/dsh-subprocess-local"
+        - "koffi"
+        - "node-pty"
+        - "protobufjs"
+    - pkg: "@tencent-qqmail/agently-cli"
+      bin: "agently-cli"
+    - pkg: "agent-browser"
+      bin: "agent-browser"
+    - pkg: "copilot-api"
+      bin: "copilot-api"
+  loop_control:
+    label: "{{ item.pkg }}"
+  tags:
+    - agent_cli
+    - node
+  become: true
+  become_method: ansible.builtin.sudo
+  when: common_is_develop_node

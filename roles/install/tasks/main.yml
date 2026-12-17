@@ -78,6 +78,11 @@
       tags:
         - nodejs
 
+    - name: 执行 agent cli 任务
+      ansible.builtin.import_tasks: agent_cli.yml
+      tags:
+        - agent_cli
+
     - name: 执行 rbenv 任务
       ansible.builtin.import_tasks: rbenv.yml
       tags:
