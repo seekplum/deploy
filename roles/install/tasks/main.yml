@@ -83,7 +83,7 @@
       tags:
         - agent_cli
 
-    - name: 执行 rbenv 任务
-      ansible.builtin.import_tasks: rbenv.yml
+    - name: 执行 rvm 任务
+      ansible.builtin.import_tasks: rvm.yml
       tags:
-        - rbenv
+        - rvm

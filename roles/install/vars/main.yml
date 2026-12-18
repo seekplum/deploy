@@ -14,10 +14,13 @@ install_go_download_url_on_linux: "https://go.dev/dl/go{{ common_go_version }}.{
 install_java_download_url_on_linux: "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u412-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz"
 install_mvn_download_url_on_linux: "https://archive.apache.org/dist/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz"
 install_node_version: "26.12.1"
-install_rbenv_root: "{{ common_home_root }}/.rbenv"
-install_rbenv_repository: "git@github.com:rbenv/rbenv.git"
-install_ruby_build_root: "{{ install_rbenv_root }}/plugins/ruby-build"
-install_ruby_build_repository: "git@github.com:rbenv/ruby-build.git"
+install_rvm_root: "{{ common_home_root }}/.rvm"
+install_rvm_gpg_keys:
+  - fingerprint: "409B6B1796C275462A1703113804BB82D39DC0E3"
+    url: "https://rvm.io/mpapis.asc"
+  - fingerprint: "7D2BAF1CF37B13E2069D6956105BD0E739499BDB"
+    url: "https://rvm.io/pkuczynski.asc"
+install_ruby_version: "3.4.13"
 install_virtual_root: "{{ common_packages_root }}/pythonenv"
 install_virtual_envs:
   - version: "{{ common_python3_version }}"

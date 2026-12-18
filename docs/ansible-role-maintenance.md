@@ -91,7 +91,7 @@
 
 8. 已存在的 Git 仓库默认不更新
 
-   通过 `ansible.builtin.git` 下载 rbenv、插件或类似工具时，如果需求是“已存在则不更新”，必须显式设置：
+   通过 `ansible.builtin.git` 下载 Git 仓库或类似工具时，如果需求是“已存在则不更新”，必须显式设置：
 
    ```yaml
    update: false
@@ -138,7 +138,7 @@ PATH: "{{ ansible_env.PATH | default('/usr/local/sbin:/usr/local/bin:/usr/sbin:/
 
 ### install
 
-`install` 只维护通用开发环境安装变量，例如 Go、Java、Maven、Node.js、rbenv、virtualenv、Docker。
+`install` 只维护通用开发环境安装变量，例如 Go、Java、Maven、Node.js、rvm、virtualenv、Docker。
 
 `install` 不维护 `helm`、`stern`、`k3s` 相关变量。这些变量属于 `k3s` role。
 

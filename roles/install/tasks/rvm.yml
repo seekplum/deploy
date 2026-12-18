@@ -1,0 +1,130 @@
+---
+- name: 检查 RVM 是否已安装
+  ansible.builtin.shell: |
+    for rvm_script in "{{ install_rvm_root }}/scripts/rvm" "{{ common_rvm_system_root }}/scripts/rvm"; do
+      if [ -s "$rvm_script" ]; then
+        echo 0
+        exit 0
+      fi
+    done
+    echo 1
+  args:
+    executable: /bin/bash
+  register: install_installed_of_rvm
+  changed_when: false
+  tags:
+    - rvm
+
+- name: 输出 RVM 检查结果
+  ansible.builtin.debug:
+    msg: "RVM {{ '已安装' if install_installed_of_rvm.stdout == '0' else '未安装' }}"
+  tags:
+    - rvm
+
+- name: 导入 RVM 签名公钥
+  ansible.builtin.shell: |
+    set -o pipefail
+    if ! gpg --list-keys "{{ item.fingerprint }}" >/dev/null 2>&1; then
+      command curl -sSL "{{ item.url }}" | gpg --import -
+    fi
+  args:
+    executable: /bin/bash
+  loop: "{{ install_rvm_gpg_keys }}"
+  register: install_rvm_gpg_import
+  changed_when: "'imported' in install_rvm_gpg_import.stderr"
+  when: install_installed_of_rvm.stdout == "1"
+  tags:
+    - rvm
+
+- name: 安装 RVM
+  ansible.builtin.shell: |
+    set -o pipefail
+    command curl -sSL https://get.rvm.io | bash -s stable
+  args:
+    executable: /bin/bash
+  changed_when: true
+  when: install_installed_of_rvm.stdout == "1"
+  tags:
+    - rvm
+
+- name: 校验 RVM 安装结果
+  ansible.builtin.shell: |
+    for rvm_script in "{{ install_rvm_root }}/scripts/rvm" "{{ common_rvm_system_root }}/scripts/rvm"; do
+      [ -s "$rvm_script" ] && exit 0
+    done
+    exit 1
+  args:
+    executable: /bin/bash
+  changed_when: false
+  tags:
+    - rvm
+
+- name: 检查 Ruby 是否已安装
+  ansible.builtin.shell: |
+    set -o pipefail
+    for rvm_script in "{{ install_rvm_root }}/scripts/rvm" "{{ common_rvm_system_root }}/scripts/rvm"; do
+      [ -s "$rvm_script" ] && . "$rvm_script" && break
+    done
+    rvm {{ install_ruby_version }} do ruby -v >/dev/null 2>&1 && echo 0 || echo 1
+  args:
+    executable: /bin/bash
+  register: install_installed_of_ruby
+  changed_when: false
+  tags:
+    - ruby
+
+- name: 输出 Ruby 检查结果
+  ansible.builtin.debug:
+    msg: "Ruby {{ '已安装' if install_installed_of_ruby.stdout == '0' else '未安装' }}"
+  tags:
+    - ruby
+
+- name: 在 macOS 上安装 Ruby 编译依赖
+  ansible.builtin.command: brew install pkg-config libyaml
+  register: install_ruby_brew_deps
+  changed_when: "'already installed' not in install_ruby_brew_deps.stdout"
+  when:
+    - ansible_facts['os_family'] == 'Darwin'
+    - install_installed_of_ruby.stdout == "1"
+  tags:
+    - ruby
+
+- name: 设置 Ruby 安装参数
+  ansible.builtin.set_fact:
+    install_ruby_extra_args: >-
+      {{ '--autolibs=0 --with-openssl-dir="$(brew --prefix openssl@3)"'
+         if ansible_facts['os_family'] == 'Darwin' else '' }}
+  when: install_installed_of_ruby.stdout == "1"
+  tags:
+    - ruby
+
+- name: 安装 Ruby
+  ansible.builtin.shell: |
+    set -o pipefail
+    export rvm_silence_path_mismatch_check_flag=1
+    unset LDFLAGS CPPFLAGS CFLAGS PKG_CONFIG_PATH
+    for rvm_script in "{{ install_rvm_root }}/scripts/rvm" "{{ common_rvm_system_root }}/scripts/rvm"; do
+      [ -s "$rvm_script" ] && . "$rvm_script" && break
+    done
+    rvm install {{ install_ruby_version }} {{ install_ruby_extra_args | default('') }}
+  args:
+    executable: /bin/bash
+  changed_when: true
+  when: install_installed_of_ruby.stdout == "1"
+  tags:
+    - ruby
+
+- name: 设置默认 Ruby 版本
+  ansible.builtin.shell: |
+    set -o pipefail
+    export rvm_silence_path_mismatch_check_flag=1
+    for rvm_script in "{{ install_rvm_root }}/scripts/rvm" "{{ common_rvm_system_root }}/scripts/rvm"; do
+      [ -s "$rvm_script" ] && . "$rvm_script" && break
+    done
+    rvm use {{ install_ruby_version }} --default
+  args:
+    executable: /bin/bash
+  changed_when: true
+  when: install_installed_of_ruby.stdout == "1"
+  tags:
+    - ruby

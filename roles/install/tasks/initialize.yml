@@ -353,7 +353,6 @@
     - age
     - certbot
     - python3-certbot-nginx
-    - rbenv
     - libyaml-dev
     - net-tools
     - mysql-client

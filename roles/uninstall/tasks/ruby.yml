@@ -1,0 +1,14 @@
+---
+- name: 卸载 RVM、rbenv 和 Ruby
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ common_home_root }}/.rvm"
+    - "{{ common_rvm_system_root }}"
+    - "{{ common_home_root }}/.rbenv"
+    - "{{ common_home_root }}/.gem"
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - remove_ruby

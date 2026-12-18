@@ -35,3 +35,8 @@
   ansible.builtin.import_tasks: virtualenv.yml
   tags:
     - remove_virtualenv
+
+- name: 执行 Ruby 卸载任务
+  ansible.builtin.import_tasks: ruby.yml
+  tags:
+    - remove_ruby
