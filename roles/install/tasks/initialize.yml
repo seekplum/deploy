@@ -144,6 +144,17 @@
     - redhat_base_packages
   when: common_is_centos_os
 
+- name: 在 Redhat 上配置 GitHub CLI 软件源
+  ansible.builtin.get_url:
+    url: https://cli.github.com/packages/rpm/gh-cli.repo
+    dest: /etc/yum.repos.d/gh-cli.repo
+    mode: "0644"
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - redhat_base_packages
+  when: common_is_centos_os
+
 - name: 在 Redhat 上安装基础软件包
   ansible.builtin.dnf:
     name: "{{ item }}"
@@ -187,6 +198,7 @@
     - util-linux-user
     - net-tools
     - fzf
+    - gh
   tags:
     - redhat_base_packages
   when: common_is_centos_os
@@ -233,6 +245,59 @@
   become: true
   become_method: ansible.builtin.sudo
   when: common_is_ubuntu_os
+
+- name: 在 Ubuntu 上创建 APT 密钥目录
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - ubuntu_base_packages
+  when: common_is_ubuntu_os
+
+- name: 在 Ubuntu 上下载 GitHub CLI GPG 密钥
+  ansible.builtin.get_url:
+    url: https://cli.github.com/packages/githubcli-archive-keyring.gpg
+    dest: /etc/apt/keyrings/githubcli-archive-keyring.gpg
+    mode: "0644"
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - ubuntu_base_packages
+  when: common_is_ubuntu_os
+
+- name: 获取 Ubuntu 系统 dpkg 架构
+  ansible.builtin.command: dpkg --print-architecture
+  register: install_ubuntu_dpkg_arch
+  changed_when: false
+  tags:
+    - ubuntu_base_packages
+  when: common_is_ubuntu_os
+
+- name: 在 Ubuntu 上配置 GitHub CLI APT 软件源
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/github-cli.list
+    content: "deb [arch={{ install_ubuntu_dpkg_arch.stdout }} signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\n"
+    mode: "0644"
+  register: install_ubuntu_gh_repo_result
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - ubuntu_base_packages
+  when: common_is_ubuntu_os
+
+- name: 在 Ubuntu 上刷新 GitHub CLI APT 缓存
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+  become_method: ansible.builtin.sudo
+  tags:
+    - ubuntu_base_packages
+  when:
+    - common_is_ubuntu_os
+    - install_ubuntu_gh_repo_result is changed
 
 - name: 在 Ubuntu 上安装基础软件包
   ansible.builtin.apt:
@@ -293,6 +358,7 @@
     - net-tools
     - mysql-client
     - fzf
+    - gh
   tags:
     - ubuntu_base_packages
   become: true
@@ -358,6 +424,7 @@
     - coreutils
     - ffmpeg
     - fzf
+    - gh
   environment: "{{ common_homebrew_environment | default({}) }}"
   tags:
     - macos_base_packages
@@ -469,6 +536,9 @@
     - name: warp
       install_name: warp
       app_path: "/Applications/Warp.app"
+    - name: orca
+      install_name: stablyai/orca/orca
+      app_path: "/Applications/Orca.app"
   register: install_macos_cask_apps
   tags:
     - macos_cask_apps
