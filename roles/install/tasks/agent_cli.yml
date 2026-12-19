@@ -85,6 +85,32 @@
     - common_is_develop_node
     - install_existing_of_superclaude.stdout == "1"
 
+- name: 检查 sentry 是否已安装
+  ansible.builtin.shell: "command -v sentry >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_sentry
+  changed_when: false
+  tags:
+    - sentry
+
+- name: 输出 sentry 检查结果
+  ansible.builtin.debug:
+    msg: "sentry {{ '已安装' if install_existing_of_sentry.stdout == '0' else '未安装' }}"
+  tags:
+    - sentry
+
+- name: 安装 sentry
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://cli.sentry.dev/install -fsS | bash
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - sentry
+  when:
+    - common_is_develop_node
+    - install_existing_of_sentry.stdout == "1"
+
 - name: 安装 npm 全局 Agent CLI
   ansible.builtin.shell: |
     set -o pipefail
