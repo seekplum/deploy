@@ -1,30 +1,40 @@
 ---
 - name: 检查 fnm 是否已安装
-  ansible.builtin.shell: "command -v fnm >/dev/null 2>&1 && echo 0 || echo 1"
-  register: install_existing_of_fnm
+  ansible.builtin.shell: |
+    export PATH={{ install_fnm_dir | quote }}:"$PATH"
+    type -P fnm
+  args:
+    executable: /bin/bash
+  register: install_fnm_lookup
+  failed_when: install_fnm_lookup.rc not in [0, 1]
   changed_when: false
   tags:
     - fnm
+    - node
 
 - name: 输出 fnm 检查结果
   ansible.builtin.debug:
-    msg: "fnm {{ '已安装' if install_existing_of_fnm.stdout == '0' else '未安装' }}"
+    msg: "fnm {{ '已安装' if install_fnm_lookup.rc == 0 else '未安装' }}，路径 {{ install_fnm_bin }}"
   tags:
     - fnm
+    - node
 
 - name: 安装 fnm
   ansible.builtin.shell: |
     set -o pipefail
-    curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "{{ common_home_root }}/.local/share/fnm" --skip-shell
+    curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir {{ install_fnm_dir | quote }} --skip-shell
   args:
     executable: /bin/bash
   changed_when: true
   tags:
     - fnm
-  when: install_existing_of_fnm.stdout == "1"
+    - node
+  when: install_fnm_lookup.rc == 1
 
 - name: 检查 Node.js 是否已安装
-  ansible.builtin.shell: "fnm exec --using={{ install_node_version }} node -v >/dev/null 2>&1 && echo 0 || echo 1"
+  ansible.builtin.shell: "{{ install_fnm_exec }} node -v >/dev/null 2>&1 && echo 0 || echo 1"
+  args:
+    executable: /bin/bash
   register: install_installed_of_node
   changed_when: false
   tags:
@@ -37,30 +47,27 @@
     - node
 
 - name: 安装 Node.js 版本
-  ansible.builtin.command: "fnm install {{ install_node_version }}"
+  ansible.builtin.command: "{{ install_fnm_bin | quote }} install {{ install_node_version | quote }}"
   changed_when: true
   when: install_installed_of_node.stdout == "1"
   tags:
     - node
-  become: true
-  become_method: ansible.builtin.sudo
 
 - name: 安装 Node.js 全局软件包
   ansible.builtin.shell: |
     set -o pipefail
-    if [ "$(fnm exec --using={{ install_node_version }} npm list -g --depth=0 "{{ item }}" | grep -c "{{ item }}")" -gt 0 ] || [ $(command -v "{{ item }}") ]; then
+    if {{ install_fnm_exec }} npm list -g --depth=0 "{{ item }}" | grep -F "{{ item }}" >/dev/null || command -v "{{ item }}" >/dev/null 2>&1; then
       echo "{{ item }} is installed"
     else
-      fnm exec --using={{ install_node_version }} npm install -g "{{ item }}"
+      {{ install_fnm_exec }} npm install -g "{{ item }}"
     fi
   args:
     executable: /bin/bash
   register: install_node_package_result
-  changed_when: "'is installed' not in install_node_package_result.stdout"
+  changed_when: "install_node_package_result.rc == 0 and 'is installed' not in install_node_package_result.stdout"
   with_items:
     - "yarn"
     - "git-format-staged"
-    - "pnpm"
     - "ts-node"
     - "bun"
     - "prettier"
@@ -72,8 +79,26 @@
     - "@colbymchenry/codegraph"
   tags:
     - node
-  become: true
-  become_method: ansible.builtin.sudo
+
+# pnpm 需单独处理：npm 12 的 allow-scripts 会拦截其 install scripts，
+# 导致原生二进制（@pnpm/exe.*）不链接、回退为慢速 Node 模式
+- name: 安装 pnpm（允许 install scripts 以启用原生二进制）
+  ansible.builtin.shell: |
+    set -eo pipefail
+    PNPM_PKG_DIR="$({{ install_fnm_exec }} npm root -g)/pnpm"
+    if [ ! -f "${PNPM_PKG_DIR}/install.js" ]; then
+      {{ install_fnm_exec }} npm install -g pnpm --allow-scripts=pnpm
+      echo "PNPM_INSTALLED"
+    fi
+    # install.js 幂等：把 pnpm/pn/pnpx bin 链接到 @pnpm/exe.* 原生二进制
+    {{ install_fnm_exec }} node "${PNPM_PKG_DIR}/install.js"
+    {{ install_fnm_exec }} pnpm --version
+  args:
+    executable: /bin/bash
+  register: install_pnpm_result
+  changed_when: "'PNPM_INSTALLED' in install_pnpm_result.stdout"
+  tags:
+    - node
 
 - name: 检查 bun 是否已安装
   ansible.builtin.shell: "command -v bun >/dev/null 2>&1 && echo 0 || echo 1"

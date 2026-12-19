@@ -14,6 +14,9 @@ install_go_download_url_on_linux: "https://go.dev/dl/go{{ common_go_version }}.{
 install_java_download_url_on_linux: "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u412-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz"
 install_mvn_download_url_on_linux: "https://archive.apache.org/dist/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz"
 install_node_version: "26.12.1"
+install_fnm_dir: "{{ common_home_root }}/.local/share/fnm"
+install_fnm_bin: "{{ install_fnm_lookup.stdout | default(install_fnm_dir ~ '/fnm', true) }}"
+install_fnm_exec: "{{ install_fnm_bin | quote }} exec --using={{ install_node_version | quote }}"
 install_rvm_root: "{{ common_home_root }}/.rvm"
 install_rvm_gpg_keys:
   - fingerprint: "409B6B1796C275462A1703113804BB82D39DC0E3"
