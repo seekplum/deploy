@@ -1,0 +1,62 @@
+---
+- name: 安装或更新 pyenv
+  ansible.builtin.git:
+    repo: "{{ common_pyenv_repository }}"
+    dest: "{{ common_pyenv_root }}"
+    version: master
+    update: true
+    depth: 1
+    accept_hostkey: true
+  tags:
+    - pyenv
+
+- name: 部署 pyenv Python 3.7 环境
+  environment:
+    PYENV_ROOT: "{{ common_pyenv_root }}"
+    PYENV_VERSION: "{{ common_pyenv_python37_version }}"
+    PATH: "{{ common_pyenv_root }}/bin:{{ common_pyenv_root }}/shims:{{ ansible_facts['env']['PATH'] }}"
+  tags:
+    - pyenv
+  block:
+    - name: 检查 pyenv Python 3.7 是否已安装
+      ansible.builtin.shell: |
+        set -o pipefail
+        pyenv versions --bare | grep -q '^{{ common_pyenv_python37_version }}' && echo 0 || echo 1
+      args:
+        executable: /bin/bash
+      register: install_pyenv_python37_check
+      changed_when: false
+
+    - name: 输出 pyenv Python 3.7 检查结果
+      ansible.builtin.debug:
+        msg: "pyenv Python 3.7 {{ '已安装' if install_pyenv_python37_check.stdout == '0' else '未安装' }}"
+
+    - name: 安装 pyenv Python 3.7
+      ansible.builtin.shell: |
+        pyenv install "{{ common_pyenv_python37_version }}"
+      args:
+        executable: /bin/bash
+      when: install_pyenv_python37_check.stdout == "1"
+      changed_when: true
+
+    - name: 检查 virtualenvwrapper 是否已安装
+      ansible.builtin.shell: |
+        pyenv exec pip show virtualenvwrapper >/dev/null 2>&1 && echo 0 || echo 1
+      args:
+        executable: /bin/bash
+      register: install_pyenv_virtualenvwrapper_check
+      changed_when: false
+
+    - name: 输出 virtualenvwrapper 检查结果
+      ansible.builtin.debug:
+        msg: "virtualenvwrapper {{ '已安装' if install_pyenv_virtualenvwrapper_check.stdout == '0' else '未安装' }}"
+
+    - name: 安装 virtualenvwrapper
+      ansible.builtin.shell: |
+        pyenv exec pip install virtualenvwrapper \
+          --index-url "{{ common_pip_index_url }}" \
+          --trusted-host "{{ common_pip_trusted_host }}"
+      args:
+        executable: /bin/bash
+      when: install_pyenv_virtualenvwrapper_check.stdout == "1"
+      changed_when: true

@@ -53,6 +53,11 @@
       tags:
         - python
 
+    - name: 执行 Pyenv 任务
+      ansible.builtin.import_tasks: pyenv.yml
+      tags:
+        - pyenv
+
     - name: 执行 virtualenv 任务
       ansible.builtin.import_tasks: virtualenv.yml
       tags:
