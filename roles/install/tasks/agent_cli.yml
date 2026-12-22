@@ -137,6 +137,39 @@
     - common_is_develop_node
     - install_existing_of_gt.stdout == "1"
 
+- name: 检查 huggingface-cli 是否已安装
+  ansible.builtin.shell: "command -v huggingface-cli >/dev/null 2>&1 && echo 0 || echo 1"
+  register: install_existing_of_huggingface_cli
+  changed_when: false
+  tags:
+    - huggingface_cli
+
+- name: 输出 huggingface-cli 检查结果
+  ansible.builtin.debug:
+    msg: "huggingface-cli {{ '已安装' if install_existing_of_huggingface_cli.stdout == '0' else '未安装' }}"
+  tags:
+    - huggingface_cli
+
+- name: 安装 huggingface-cli
+  ansible.builtin.shell: |
+    set -o pipefail
+    if command -v pipx >/dev/null 2>&1; then
+      pipx install huggingface_hub
+    elif command -v uv >/dev/null 2>&1; then
+      uv tool install huggingface_hub
+    else
+      echo "pipx 和 uv 均未安装，跳过 huggingface-cli" >&2
+      exit 1
+    fi
+  args:
+    executable: /bin/bash
+  changed_when: true
+  tags:
+    - huggingface_cli
+  when:
+    - common_is_develop_node
+    - install_existing_of_huggingface_cli.stdout == "1"
+
 - name: 安装 npm 全局 Agent CLI
   ansible.builtin.shell: |
     set -o pipefail
