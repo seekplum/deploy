@@ -538,6 +538,9 @@
     - name: orca
       install_name: stablyai/orca/orca
       app_path: "/Applications/Orca.app"
+    - name: hiddenbar
+      install_name: hiddenbar
+      app_path: "/Applications/Hidden Bar.app"
   register: install_macos_cask_apps
   tags:
     - macos_cask_apps
