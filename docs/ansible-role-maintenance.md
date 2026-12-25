@@ -147,8 +147,9 @@ PATH: "{{ ansible_env.PATH | default('/usr/local/sbin:/usr/local/bin:/usr/sbin:/
 - 检查虚拟环境目录或 `bin/python`
 - 输出虚拟环境检查结果
 - 不存在时创建虚拟环境
-- 检查依赖安装标记，例如 `.requirements_installed`
-- 未安装依赖时执行 `uv pip install` 并写入标记文件
+- 检查依赖安装标记 `.requirements_installed` 是否与当前 `requirements.in` 的 sha256 一致
+- 缺失或哈希变化时执行 `uv pip install` 并将最新 sha256 写入标记文件
+- 维护默认版本软链 `{{ install_virtual_root }}/current -> {{ common_python3_version }}`，供 `dotfiles` 等下游统一引用，避免重复硬编码具体小版本号
 
 ### k3s
 

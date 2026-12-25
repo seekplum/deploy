@@ -39,10 +39,28 @@
   tags:
     - virtualenv
 
-- name: 检查虚拟环境依赖包是否已安装
+- name: 计算 requirements.in 哈希
   ansible.builtin.stat:
-    path: "{{ install_virtual_root }}/{{ env_item.version }}/.requirements_installed"
-  register: install_virtualenv_packages_stat
+    path: "/tmp/requirements.in"
+    checksum_algorithm: sha256
+  register: install_requirements_stat
+  tags:
+    - virtualenv
+
+- name: 检查虚拟环境依赖包是否已最新
+  ansible.builtin.shell: |
+    set -o pipefail
+    marker="{{ install_virtual_root }}/{{ env_item.version }}/.requirements_installed"
+    expected="{{ install_requirements_stat.stat.checksum }}"
+    if [ -f "${marker}" ] && [ "$(cat "${marker}")" = "${expected}" ]; then
+      echo 0
+    else
+      echo 1
+    fi
+  args:
+    executable: /bin/bash
+  register: install_virtualenv_packages_check
+  changed_when: false
   loop: "{{ install_virtual_envs }}"
   loop_control:
     loop_var: env_item
@@ -52,25 +70,34 @@
 
 - name: 输出虚拟环境依赖包检查结果
   ansible.builtin.debug:
-    msg: "{{ item.env_item.version }} 虚拟环境依赖包 {{ '已安装' if item.stat.exists else '未安装' }}"
-  loop: "{{ install_virtualenv_packages_stat.results }}"
+    msg: "{{ item.env_item.version }} 虚拟环境依赖包 {{ '已最新' if item.stdout == '0' else '待安装或更新' }}"
+  loop: "{{ install_virtualenv_packages_check.results }}"
   tags:
     - virtualenv
-  when: item.stat is defined
+  when: item.stdout is defined
 
-- name: 安装虚拟环境依赖包
+- name: 安装或更新虚拟环境依赖包
   ansible.builtin.shell: |
     set -o pipefail
     uv pip install \
       --python "{{ install_virtual_root }}/{{ item.env_item.version }}/bin/python" \
       -r /tmp/requirements.in
-    touch "{{ install_virtual_root }}/{{ item.env_item.version }}/.requirements_installed"
+    printf '%s\n' "{{ install_requirements_stat.stat.checksum }}" > "{{ install_virtual_root }}/{{ item.env_item.version }}/.requirements_installed"
   args:
     executable: /bin/bash
   changed_when: true
-  loop: "{{ install_virtualenv_packages_stat.results }}"
+  loop: "{{ install_virtualenv_packages_check.results }}"
   tags:
     - virtualenv
   when:
-    - item.stat is defined
-    - not item.stat.exists
+    - item.stdout is defined
+    - item.stdout == "1"
+
+- name: 更新默认 Python 虚拟环境软链
+  ansible.builtin.file:
+    src: "{{ common_python3_version }}"
+    dest: "{{ install_virtual_root }}/current"
+    state: link
+    force: true
+  tags:
+    - virtualenv
